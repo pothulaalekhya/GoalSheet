@@ -10,6 +10,11 @@
     "icon": "fas fa-list"
   },
   {
+    "label": "Goal Description",
+    "path": "/goal-description",
+    "icon": "fas fa-file-alt"
+  },
+  {
     "label": "Summary",
     "path": "/summary",
     "icon": "fas fa-chart-bar"

@@ -1,0 +1,181 @@
+<div class="app-container">
+  <header class="app-shell__header">
+    <h1>Monthly Goalsheet for {{ loggedInUser }}</h1>
+  </header>
+
+  <div class="description-section mb-3">
+    <h3>Description</h3>
+    <textarea
+      class="form-control"
+      rows="5"
+      [(ngModel)]="description"
+      placeholder="Enter your monthly goalsheet description"
+      [disabled]="!isDescriptionEditable"
+    ></textarea>
+
+    <div class="description-actions mt-2">
+      <ng-container *ngIf="editingGoalId === null; else editMode">
+        <button class="btn btn-primary" type="button" (click)="saveDescription()" [disabled]="!isDescriptionEditable || !description.trim()">
+          Add Goal
+        </button>
+      </ng-container>
+      <ng-template #editMode>
+        <button
+          class="btn btn-primary me-2"
+          type="button"
+          (click)="saveGoalEdit()"
+          [disabled]="!isDescriptionEditable || !description.trim()"
+        >
+          Save
+        </button>
+        <button class="btn btn-outline-secondary" type="button" (click)="cancelGoalEdit()">
+          Cancel
+        </button>
+      </ng-template>
+    </div>
+  </div>
+
+  <div class="goal-preview mb-3" *ngFor="let goal of savedGoals">
+    <div class="goal-card">
+      <div class="goal-card__header">
+        <div class="goal-card__title">{{ goal.title }}</div>
+        <div class="goal-card__actions">
+          <div class="dropdown">
+            <button
+              class="btn btn-sm btn-outline-secondary dropdown-toggle"
+              type="button"
+              (click)="toggleGoalDropdown(goal.id)"
+              [attr.aria-expanded]="openGoalDropdownId === goal.id"
+            >
+              <span class="more-icon">⋯</span>
+            </button>
+            <ul
+              class="dropdown-menu"
+              [class.show]="openGoalDropdownId === goal.id"
+            >
+              <li>
+                <button
+                  class="dropdown-item"
+                  type="button"
+                  (click)="editSavedGoal(goal); closeGoalDropdown()"
+                  [disabled]="!isDescriptionEditable"
+                >
+                  Edit
+                </button>
+              </li>
+              <li>
+                <button
+                  class="dropdown-item text-danger"
+                  type="button"
+                  (click)="deleteSavedGoal(goal); closeGoalDropdown()"
+                  [disabled]="!isDescriptionEditable"
+                >
+                  Delete
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="goal-card__meta">
+        {{ goal.author }} &bull; {{ goal.timestamp | date: "medium" }}
+      </div>
+      <div *ngIf="editingGoalId !== goal.id" class="goal-card__content">
+        {{ goal.description }}
+      </div>
+    </div>
+  </div>
+
+  <div class="comments-section">
+    <h3>Comments ({{ comments.length }})</h3>
+
+    <div class="comments-list" *ngIf="comments.length > 0">
+      <div class="comment" *ngFor="let comment of comments">
+        <div class="comment-header">
+          <span class="comment-author">{{ comment.author }}</span>
+          <span class="comment-timestamp">{{
+            comment.timestamp | date: "short"
+          }}</span>
+          <div class="comment-actions" *ngIf="comment.author === loggedInUser">
+            <div class="dropdown">
+              <button
+                class="btn btn-sm btn-outline-secondary dropdown-toggle"
+                type="button"
+                (click)="toggleDropdown(comment.id)"
+                [disabled]="editingCommentId !== null"
+                aria-expanded="false"
+              >
+                <span class="more-icon">⋯</span>
+              </button>
+              <ul
+                class="dropdown-menu"
+                [class.show]="openDropdownId === comment.id"
+              >
+                <li>
+                  <button
+                    class="dropdown-item"
+                    (click)="startEdit(comment); closeDropdown()"
+                  >
+                    Edit
+                  </button>
+                </li>
+                <li>
+                  <button
+                    class="dropdown-item text-danger"
+                    (click)="deleteComment(comment); closeDropdown()"
+                  >
+                    Delete
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="editingCommentId !== comment.id" class="comment-content">
+          {{ comment.content }}
+        </div>
+        <div *ngIf="editingCommentId === comment.id" class="edit-comment-form">
+          <textarea
+            class="form-control mb-2"
+            rows="3"
+            [(ngModel)]="editCommentText"
+            placeholder="Edit your comment..."
+          ></textarea>
+          <div class="edit-actions">
+            <button
+              class="btn btn-sm btn-primary me-2"
+              (click)="saveEdit()"
+              [disabled]="!editCommentText.trim()"
+            >
+              Save
+            </button>
+            <button
+              class="btn btn-sm btn-outline-secondary"
+              (click)="cancelEdit()"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="add-comment">
+      <textarea
+        class="form-control"
+        rows="3"
+        [(ngModel)]="newComment"
+        placeholder="Add a comment..."
+        (keydown.enter)="addComment()"
+      ></textarea>
+      <button
+        class="btn btn-primary mt-2"
+        (click)="addComment()"
+        [disabled]="!newComment.trim()"
+      >
+        Add Comment
+      </button>
+    </div>
+  </div>
+</div>

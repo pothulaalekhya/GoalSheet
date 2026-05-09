@@ -13,6 +13,7 @@ import { LoginComponent } from './login/login.component';
 import { NavbarComponent } from './navbar/navbar.component';
 import { ProfileComponent } from './profile/profile.component';
 import { SummaryComponent } from './summary/summary.component';
+import { GoalDescriptionComponent } from './goal-discprtion/goal-description.component';
 
 @NgModule({
   declarations: [
@@ -23,7 +24,8 @@ import { SummaryComponent } from './summary/summary.component';
     CreateGoalsComponent,
     NavbarComponent,
     EmployeeListComponent,
-    ProfileComponent
+    ProfileComponent,
+    GoalDescriptionComponent
   ],
   imports: [
     BrowserModule,
@@ -33,6 +35,6 @@ import { SummaryComponent } from './summary/summary.component';
     ReactiveFormsModule
   ],
   providers: [],
-  bootstrap: [AppComponent]
+  bootstrap: [AppComponent],
 })
-export class AppModule { }
+export class AppModule {}

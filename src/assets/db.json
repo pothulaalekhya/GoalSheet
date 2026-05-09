@@ -1,0 +1,38 @@
+{
+  "ticket": {
+    "id": "GS-102",
+    "title": "2772A recovery failing via UI recovery tool",
+    "type": "Bug",
+    "status": "In Progress",
+    "assignee": "Sugumar Rajaraman",
+    "priority": "High",
+    "updated": "May 9, 2026",
+    "details": [
+      "The newly deployed 2772A recovery tool is not functioning as expected.",
+      "Able to recover the 2772A via AWS recovery method, whereas failing in Azure UI recovery tool.",
+      "Confirmed the message is successfully published to SQS and no messages remain in the queue.",
+      "Need further validation on downstream processing status and consumer health."
+    ]
+  },
+  "comments": [
+    {
+      "id": "1",
+      "author": "Sugumar Rajaraman",
+      "content": "Initial assessment completed. The issue appears to be related to the Azure UI recovery tool configuration.",
+      "timestamp": "2026-05-09T10:30:00"
+    },
+    {
+      "id": "2",
+      "author": "John Smith",
+      "content": "I've verified the SQS queue processing. Messages are being consumed correctly, but the UI tool seems to have a timeout issue.",
+      "timestamp": "2026-05-09T11:15:00"
+    },
+    {
+      "id": "1778325859646",
+      "author": "Sugumar Rajaraman",
+      "content": "Today Status",
+      "timestamp": "2026-05-09T18:28:16.758Z"
+    }
+  ],
+  "goals": []
+}

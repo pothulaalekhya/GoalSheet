@@ -1,4 +1,4 @@
-﻿<div class="app-root">
+<div class="app-root">
   <app-navbar *ngIf="showNavbar"></app-navbar>
 
   <main class="app-shell" [class.has-navbar]="showNavbar">
@@ -6,10 +6,12 @@
       <div class="topbar-spacer"></div>
       <div class="profile-dropdown-wrapper" (click)="toggleProfileMenu($event)">
         <div class="profile-trigger">
-          <div class="profile-avatar">{{ user?.employeeId?.charAt(0)?.toUpperCase() || 'U' }}</div>
+          <div class="profile-avatar">
+            {{ user?.employeeId?.charAt(0)?.toUpperCase() || "U" }}
+          </div>
           <div class="profile-text">
-            <span>{{ user?.employeeId || 'User' }}</span>
-            <small>{{ user?.role || 'Member' }}</small>
+            <span>{{ user?.employeeId || "User" }}</span>
+            <small>{{ user?.role || "Member" }}</small>
           </div>
           <i class="fas fa-chevron-down"></i>
         </div>
