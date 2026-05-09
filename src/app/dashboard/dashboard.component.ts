@@ -1,5 +1,5 @@
-import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService, UserData } from '../services/auth.service';
 
@@ -46,6 +46,6 @@ export class DashboardComponent implements OnInit {
   }
 
   navigateToLead(lead: any): void {
-    this.router.navigate(['/team-lead', lead.id]);
+    this.router.navigate(['/employees']);
   }
 }

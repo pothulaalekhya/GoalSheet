@@ -2,6 +2,31 @@
   <app-navbar *ngIf="showNavbar"></app-navbar>
 
   <main class="app-shell" [class.has-navbar]="showNavbar">
+    <div class="topbar" *ngIf="showNavbar">
+      <div class="topbar-spacer"></div>
+      <div class="profile-dropdown-wrapper" (click)="toggleProfileMenu($event)">
+        <div class="profile-trigger">
+          <div class="profile-avatar">{{ user?.employeeId?.charAt(0)?.toUpperCase() || 'U' }}</div>
+          <div class="profile-text">
+            <span>{{ user?.employeeId || 'User' }}</span>
+            <small>{{ user?.role || 'Member' }}</small>
+          </div>
+          <i class="fas fa-chevron-down"></i>
+        </div>
+
+        <div class="profile-menu" *ngIf="profileMenuOpen">
+          <button
+            *ngFor="let item of profileMenuItems"
+            type="button"
+            [class.logout]="item.action === 'logout'"
+            (click)="handleProfileAction(item, $event)"
+          >
+            {{ item.label }}
+          </button>
+        </div>
+      </div>
+    </div>
+
     <router-outlet></router-outlet>
   </main>
 </div>

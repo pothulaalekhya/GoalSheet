@@ -16,6 +16,10 @@ export class AuthService {
     this.user = user;
   }
 
+  clearUser(): void {
+    this.user = null;
+  }
+
   getUser(): UserData | null {
     return this.user;
   }
