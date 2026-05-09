@@ -7,43 +7,64 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
       <h3 class="fw-bold">My Goals</h3>
 
-      <button class="btn btn-primary px-4">
+      <button class="btn btn-primary px-4" data-bs-toggle="modal" data-bs-target="#exampleModal">
         + Create Goal
       </button>
     </div>
 
     <!-- Tabs -->
     <ul class="nav nav-tabs mb-4">
-
-      <li class="nav-item">
-        <a class="nav-link active" href="#">All</a>
+      <li class="nav-item" *ngFor="let tab of tabs">
+        <a class="nav-link" [class.active]="selectedTab === tab.display" (click)="selectTab(tab)" href="javascript:void(0)">
+          {{ tab.display }}
+        </a>
       </li>
-
-      <li class="nav-item">
-        <a class="nav-link" href="#">Draft</a>
-      </li>
-
-      <li class="nav-item">
-        <a class="nav-link" href="#">Submitted</a>
-      </li>
-
-      <li class="nav-item">
-        <a class="nav-link" href="#">TL Reviewed</a>
-      </li>
-
-      <li class="nav-item">
-        <a class="nav-link" href="#">Approved</a>
-      </li>
-
-      <li class="nav-item">
-        <a class="nav-link" href="#">Rejected</a>
-      </li>
-
-      <li class="nav-item">
-        <a class="nav-link" href="#">Locked</a>
-      </li>
-
     </ul>
+
+    <!-- Modal -->
+    <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="exampleModalLabel">Create New Goal</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <form [formGroup]="goalForm" (ngSubmit)="submitGoal()">
+              <div class="mb-3">
+                <label for="title" class="form-label">Goal Title *</label>
+                <input type="text" class="form-control" id="title" formControlName="title">
+              </div>
+              <div class="mb-3">
+                <label for="month" class="form-label">Month *</label>
+                <select class="form-select" id="month" formControlName="month">
+                  <option value="">Select Month</option>
+                  <option *ngFor="let month of months" [value]="month">{{ month }}</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label for="description" class="form-label">Description *</label>
+                <textarea class="form-control" id="description" rows="3" formControlName="description"></textarea>
+              </div>
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label for="startDate" class="form-label">Start Date *</label>
+                  <input type="date" class="form-control" id="startDate" formControlName="startDate">
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label for="endDate" class="form-label">End Date *</label>
+                  <input type="date" class="form-control" id="endDate" formControlName="endDate">
+                </div>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-primary" [disabled]="!goalForm.valid" (click)="submitGoal()">Submit Goal</button>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <!-- Table -->
     <div class="card shadow-sm border-0">
@@ -66,82 +87,25 @@
             </thead>
 
             <tbody>
-
-              <tr>
-                <td>1</td>
-                <td>Improve API Performance</td>
-                <td>May 2025</td>
+              <tr *ngFor="let goal of filteredGoals(); let i = index">
+                <td>{{ i + 1 }}</td>
+                <td>{{ goal.title }}</td>
+                <td>{{ goal.month }}</td>
                 <td>
-                  <span class="badge bg-warning text-dark px-3 py-2">
-                    SUBMITTED
+                  <span class="badge px-3 py-2" [ngClass]="getStatusClass(goal.status)">
+                    {{ goal.status }}
                   </span>
                 </td>
-                <td>20 May 2025</td>
+                <td>{{ goal.lastUpdated }}</td>
                 <td>
                   <i class="fas fa-eye text-primary"></i>
                 </td>
               </tr>
-
-              <tr>
-                <td>2</td>
-                <td>Employee Onboard</td>
-                <td>May 2025</td>
-                <td>
-                  <span class="badge bg-info text-dark px-3 py-2">
-                    TL REVIEWED
-                  </span>
-                </td>
-                <td>18 May 2025</td>
-                <td>
-                  <i class="fas fa-eye text-primary"></i>
+              <tr *ngIf="filteredGoals().length === 0">
+                <td colspan="6" class="text-center py-4">
+                  <strong>No Data Found for this status</strong>
                 </td>
               </tr>
-
-              <tr>
-                <td>3</td>
-                <td>Timesheet Module</td>
-                <td>Apr 2025</td>
-                <td>
-                  <span class="badge bg-success px-3 py-2">
-                    ADMIN APPROVED
-                  </span>
-                </td>
-                <td>15 Apr 2025</td>
-                <td>
-                  <i class="fas fa-eye text-primary"></i>
-                </td>
-              </tr>
-
-              <tr>
-                <td>4</td>
-                <td>Bug Tracking System</td>
-                <td>Mar 2025</td>
-                <td>
-                  <span class="badge bg-secondary px-3 py-2">
-                    LOCKED
-                  </span>
-                </td>
-                <td>25 Mar 2025</td>
-                <td>
-                  <i class="fas fa-eye text-primary"></i>
-                </td>
-              </tr>
-
-              <tr>
-                <td>5</td>
-                <td>Reports Module</td>
-                <td>May 2025</td>
-                <td>
-                  <span class="badge bg-light text-dark border px-3 py-2">
-                    DRAFT
-                  </span>
-                </td>
-                <td>21 May 2025</td>
-                <td>
-                  <i class="fas fa-eye text-primary"></i>
-                </td>
-              </tr>
-
             </tbody>
 
           </table>
@@ -177,4 +141,155 @@
 
   </div>
 
+</div>
+<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <!-- create-goal.component.html -->
+
+<div class="container mt-4">
+
+  <div class="card shadow-sm border-0 p-4">
+
+    <!-- Heading -->
+    <h3 class="fw-bold mb-1">Create New Goal</h3>
+    <p class="text-muted small mb-4">
+      My Goals >
+      <span class="text-dark fw-semibold">Create New Goal</span>
+    </p>
+
+    <form [formGroup]="goalForm">
+
+      <!-- Goal Title -->
+      <div class="mb-4">
+
+        <label class="form-label fw-semibold">
+          Goal Title <span class="text-danger">*</span>
+        </label>
+
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="Enter goal title"
+          formControlName="title">
+
+      </div>
+
+      <!-- Goal Description -->
+      <div class="mb-4">
+
+        <label class="form-label fw-semibold">
+          Goal Description <span class="text-danger">*</span>
+        </label>
+
+        <textarea
+          rows="5"
+          class="form-control"
+          placeholder="Enter goal description"
+          formControlName="description">
+        </textarea>
+
+      </div>
+
+      <!-- Dates -->
+      <div class="row">
+
+        <!-- Start Date -->
+        <div class="col-md-6 mb-4">
+
+          <label class="form-label fw-semibold">
+            Start Date <span class="text-danger">*</span>
+          </label>
+
+          <input
+            type="date"
+            class="form-control form-control-lg"
+            formControlName="startDate">
+
+        </div>
+
+        <!-- End Date -->
+        <div class="col-md-6 mb-4">
+
+          <label class="form-label fw-semibold">
+            End Date <span class="text-danger">*</span>
+          </label>
+
+          <input
+            type="date"
+            class="form-control form-control-lg"
+            formControlName="endDate">
+
+        </div>
+
+      </div>
+
+      <!-- Current Month -->
+      <div class="row">
+
+        <div class="col-md-6 mb-4">
+
+          <label class="form-label fw-semibold">
+            Current Month <span class="text-danger">*</span>
+          </label>
+
+          <select
+            class="form-select form-select-lg"
+            formControlName="month">
+
+            <option value="">Select Month</option>
+
+            <option *ngFor="let month of months" [value]="month">
+              {{ month }}
+            </option>
+
+          </select>
+
+        </div>
+
+      </div>
+
+      <!-- Buttons -->
+      
+
+    </form>
+
+  </div>
+
+</div>
+      <div class="modal-footer">
+       <div class="d-flex justify-content-end gap-3 mt-4">
+
+        <button
+          type="button"
+          class="btn btn-outline-secondary px-4"
+          data-dismiss="modal"
+          (click)="cancelGoal()">
+
+          Close
+
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-outline-primary px-4"
+          (click)="saveDraft()">
+
+          Save as Draft
+
+        </button>
+
+        <button
+          type="submit"
+          class="btn btn-primary px-5"
+          (click)="submitGoal()">
+
+          Submit
+
+        </button>
+
+      </div>
+      </div>
+    </div>
+  </div>
 </div>
