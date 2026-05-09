@@ -3,10 +3,11 @@ import { RouterModule, Routes } from '@angular/router';
 
 import { CreateGoalsComponent } from './create-goals/create-goals.component';
 import { DashboardComponent } from './dashboard/dashboard.component';
+import { EmployeeListComponent } from './employee-list/employee-list.component';
 import { LoginComponent } from './login/login.component';
+import { ProfileComponent } from './profile/profile.component';
 import { SummaryComponent } from './summary/summary.component';
 import { empty } from 'rxjs';
-import { EmployeeListComponent } from './employee-list/employee-list.component';
 
 const routes: Routes = [
   {
@@ -18,7 +19,7 @@ const routes: Routes = [
     component: DashboardComponent,
     data: {
       navLabel: 'Dashboard',
-      icon: 'dashboard'
+      icon: 'fas fa-home'
     }
   },
   {
@@ -26,15 +27,31 @@ const routes: Routes = [
     component: SummaryComponent,
     data: {
       navLabel: 'Summary',
-      icon: 'summary'
+      icon: 'fas fa-chart-bar'
     }
   },
   {
     path: 'create-goals',
     component: CreateGoalsComponent,
     data: {
-      navLabel: 'Create Goals',
-      icon: 'goal'
+      navLabel: 'My Goals',
+      icon: 'fas fa-list'
+    }
+  },
+  {
+    path: 'employees',
+    component: EmployeeListComponent,
+    data: {
+      navLabel: 'Employees',
+      icon: 'fas fa-users'
+    }
+  },
+  {
+    path: 'profile',
+    component: ProfileComponent,
+    data: {
+      navLabel: 'Profile',
+      icon: 'fas fa-user-circle'
     }
   },
   {

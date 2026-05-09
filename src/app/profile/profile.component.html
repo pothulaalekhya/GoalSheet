@@ -1,0 +1,61 @@
+<div class="profile-page">
+  <div class="profile-card">
+    <div class="profile-header">
+      <div class="profile-avatar" [style.background]="profileData?.avatarColor || '#2563eb'">
+        {{ user?.employeeId?.charAt(0)?.toUpperCase() || 'U' }}
+      </div>
+      <div>
+        <h2>{{ profileData?.name || 'User Profile' }}</h2>
+        <p>{{ profileData?.about || 'Your profile details are loaded dynamically from JSON data.' }}</p>
+      </div>
+    </div>
+
+    <div class="profile-tabs">
+      <button
+        *ngFor="let tab of tabs"
+        class="tab-button"
+        [class.active]="selectedTab === tab.key"
+        (click)="selectTab(tab.key)"
+      >
+        {{ tab.label }}
+      </button>
+    </div>
+
+    <div class="tab-content">
+      <div *ngIf="selectedTab === 'personal'" class="profile-details">
+        <div class="detail-row" *ngFor="let field of profileFields; let i = index">
+          <label [for]="'profile-field-' + i">{{ field.label }}</label>
+          <input
+            id="profile-field-{{ i }}"
+            type="text"
+            [value]="field.value"
+            title="{{ field.label }}"
+            placeholder="{{ field.label }}"
+            [attr.aria-label]="field.label"
+            readonly
+          />
+        </div>
+      </div>
+
+      <div *ngIf="selectedTab === 'account'" class="account-settings">
+        <h3>Account Settings</h3>
+        <p>Manage your account preferences and security settings.</p>
+        <div class="setting-row">
+          <label for="notifications">Enable Notifications</label>
+          <input id="notifications" type="checkbox" />
+        </div>
+        <div class="setting-row">
+          <label for="theme">Theme</label>
+          <select id="theme">
+            <option>Light</option>
+            <option>Dark</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="profile-actions">
+      <button class="btn-primary" (click)="updateProfile()">Save Changes</button>
+    </div>
+  </div>
+</div>

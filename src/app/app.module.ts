@@ -10,6 +10,7 @@ import { DashboardComponent } from './dashboard/dashboard.component';
 import { EmployeeListComponent } from './employee-list/employee-list.component';
 import { LoginComponent } from './login/login.component';
 import { NavbarComponent } from './navbar/navbar.component';
+import { ProfileComponent } from './profile/profile.component';
 import { SummaryComponent } from './summary/summary.component';
 
 @NgModule({
@@ -20,7 +21,8 @@ import { SummaryComponent } from './summary/summary.component';
     SummaryComponent,
     CreateGoalsComponent,
     NavbarComponent,
-    EmployeeListComponent
+    EmployeeListComponent,
+    ProfileComponent
   ],
   imports: [
     BrowserModule,

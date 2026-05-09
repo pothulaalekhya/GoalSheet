@@ -1,0 +1,10 @@
+[
+  {
+    "label": "Profile Details",
+    "action": "profile"
+  },
+  {
+    "label": "Log Out",
+    "action": "logout"
+  }
+]
