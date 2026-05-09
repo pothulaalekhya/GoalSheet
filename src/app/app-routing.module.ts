@@ -8,7 +8,6 @@ import { LoginComponent } from './login/login.component';
 import { ProfileComponent } from './profile/profile.component';
 import { SummaryComponent } from './summary/summary.component';
 import { empty } from 'rxjs';
-import { EmployeeListComponent } from './employee-list/employee-list.component';
 
 const routes: Routes = [
   {
