@@ -7,6 +7,8 @@ import { EmployeeListComponent } from './employee-list/employee-list.component';
 import { LoginComponent } from './login/login.component';
 import { ProfileComponent } from './profile/profile.component';
 import { SummaryComponent } from './summary/summary.component';
+import { empty } from 'rxjs';
+import { EmployeeListComponent } from './employee-list/employee-list.component';
 
 const routes: Routes = [
   {
@@ -51,6 +53,14 @@ const routes: Routes = [
     data: {
       navLabel: 'Profile',
       icon: 'fas fa-user-circle'
+    }
+  },
+  {
+    path: 'employees',
+    component: EmployeeListComponent,
+    data: {
+      navLabel: 'Employees',
+      icon: 'people'
     }
   },
   {
