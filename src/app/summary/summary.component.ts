@@ -1,96 +1,106 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { SummaryResponse } from './summary.model';
+import { DataService, ReviewCommentPayload } from '../data.service';
+import { HttpClient } from '@angular/common/http';
+import { AuthService } from '../services/auth.service';
 
 @Component({
   selector: 'app-summary',
   templateUrl: './summary.component.html',
-  styleUrls: ['./summary.component.scss']
+  styleUrls: ['./summary.component.scss'],
 })
-export class SummaryComponent {
-  summaryData: SummaryResponse = {
-    goalSheetDetails: {
-      settings: {
-        goalCreationAllowedDays: 5,
-        goalEditAllowedAtMonthEnd: true,
-        multipleChildGoalsAllowed: true
-      },
-      allowedStatuses: ['PENDING', 'APPROVED', 'DENIED', 'IN_PROGRESS']
-    },
-    parentGoal: {
-      parentGoalId: 1001,
-      teamCode: 'TEAM_A',
-      childGoals: [
-        {
-          childGoalTitle: 'Accessibility Improvements',
-          summary: 'Improve WCAG accessibility issues for web forms and navigation.',
-          estimateDate: '2026-05-25',
-          approvedStatus: 'PENDING',
-          comments: [
-            {
-              goalId: 9001,
-              commentedBy: 'TL1001',
-              comment: 'Please add proper estimation details',
-              commentType: 'REVIEW_COMMENT',
-              commentedDate: '2026-05-09T10:30:00'
-            }
-          ]
-        },
-        {
-          childGoalTitle: 'Database Schema Design',
-          summary: 'Design MongoDB collections for goals and users.',
-          estimateDate: '2026-05-28',
-          approvedStatus: 'APPROVED',
-          comments: []
-        },
-        {
-          childGoalTitle: 'Authentication API',
-          summary: 'Create login endpoints with JWT implementation.',
-          estimateDate: '2026-06-02',
-          approvedStatus: 'IN_PROGRESS',
-          comments: [
-            {
-              goalId: 9002,
-              commentedBy: 'QA1002',
-              comment: 'Confirm token expiry and refresh handling.',
-              commentType: 'REVIEW_COMMENT',
-              commentedDate: '2026-05-09T11:15:00'
-            }
-          ]
-        },
-        {
-          childGoalTitle: 'Reporting Dashboard',
-          summary: 'Build a summary dashboard for goal statuses and KPIs.',
-          estimateDate: '2026-06-05',
-          approvedStatus: 'PENDING',
-          comments: []
-        },
-        {
-          childGoalTitle: 'User Training Plan',
-          summary: 'Create onboarding guides and training walkthroughs.',
-          estimateDate: '2026-06-10',
-          approvedStatus: 'DENIED',
-          comments: [
-            {
-              goalId: 9003,
-              commentedBy: 'TL1001',
-              comment: 'Resubmit with clearer scope and timelines.',
-              commentType: 'REVIEW_COMMENT',
-              commentedDate: '2026-05-09T13:00:00'
-            }
-          ]
+export class SummaryComponent implements OnInit {
+  summaryData: any;
+  parentGoal: any;
+
+  showReviewPopup = false;
+  selectedGoal: any = null;
+  reviewComment = '';
+
+  constructor(
+    private dataService: DataService,
+    private http: HttpClient,
+    private authService: AuthService,
+  ) {}
+
+  ngOnInit(): void {
+    const employeeCode = localStorage.getItem('employeeCode') || 'EMP001';
+
+    this.dataService.getEmployeeGoals(employeeCode).subscribe({
+      next: (response: any) => {
+        console.log(response);
+
+        this.summaryData = response;
+
+        if (response.parentGoals?.length > 0) {
+          this.parentGoal = response.parentGoals[0];
         }
-      ]
-    }
-  };
+      },
+      error: (error: any) => {
+        console.error(error);
+      },
+    });
+  }
 
   get totalChildGoals(): number {
-    return this.summaryData.parentGoal.childGoals.length;
+    return this.parentGoal?.childGoals?.length || 0;
   }
 
   get totalComments(): number {
-    return this.summaryData.parentGoal.childGoals.reduce(
-      (count, goal) => count + goal.comments.length,
-      0
+    return (
+      this.parentGoal?.childGoals?.reduce(
+        (count: number, goal: any) => count + (goal.comments?.length || 0),
+        0,
+      ) || 0
     );
+  }
+
+  openReviewPopup(goal: any): void {
+    this.selectedGoal = goal;
+    this.reviewComment = '';
+    this.showReviewPopup = true;
+  }
+
+  closeReviewPopup(): void {
+    this.showReviewPopup = false;
+    this.selectedGoal = null;
+    this.reviewComment = '';
+  }
+
+  submitReviewComment(): void {
+    if (!this.reviewComment.trim() || !this.selectedGoal) {
+      alert('Please enter a comment');
+      return;
+    }
+
+    const employeeCode = localStorage.getItem('employeeCode') || 'EMP001';
+    const currentUser = this.authService.getUser();
+
+    const payload: ReviewCommentPayload = {
+      childGoalId: Number(
+        this.selectedGoal.childGoalId || this.selectedGoal.id,
+      ),
+      employeeCode: employeeCode,
+      commentedBy: currentUser?.employeeId || 'Unknown',
+      comment: this.reviewComment,
+      commentType: 'REVIEW_COMMENT',
+    };
+
+    this.dataService.addReviewComment(employeeCode, payload).subscribe({
+      next: (response: any) => {
+        console.log('Comment Saved', response);
+
+        alert('Review Comment Added Successfully');
+
+        this.closeReviewPopup();
+
+        // Reload latest data
+        this.ngOnInit();
+      },
+      error: (error: any) => {
+        console.error(error);
+        alert('Failed to save comment');
+      },
+    });
   }
 }

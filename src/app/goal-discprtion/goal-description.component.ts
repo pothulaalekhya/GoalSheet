@@ -40,9 +40,12 @@ export class GoalDescriptionComponent implements OnInit {
       this.ticket = ticket;
     });
 
-    this.dataService.getComments().subscribe((comments) => {
-      this.comments = comments;
-    });
+    const employeeCode = localStorage.getItem('employeeCode');
+    if (employeeCode) {
+      this.dataService.getComments(employeeCode).subscribe((comments) => {
+        this.comments = comments;
+      });
+    }
 
     this.dataService.getGoals().subscribe((goals) => {
       this.savedGoals = goals;
@@ -130,15 +133,19 @@ export class GoalDescriptionComponent implements OnInit {
 
   addComment(): void {
     if (this.newComment.trim()) {
+      const employeeCode = localStorage.getItem('employeeCode');
+      if (!employeeCode) return;
       const comment: Comment = {
         id: Date.now(),
         author: this.loggedInUser,
         content: this.newComment.trim(),
         timestamp: new Date().toISOString(),
       };
-      this.dataService.addComment(comment).subscribe((savedComment) => {
-        this.comments.push(savedComment);
-      });
+      this.dataService
+        .addComment(employeeCode, comment)
+        .subscribe((savedComment) => {
+          this.comments.push(savedComment);
+        });
       this.newComment = '';
     }
   }
@@ -151,11 +158,13 @@ export class GoalDescriptionComponent implements OnInit {
 
   saveEdit(): void {
     if (this.editingCommentId !== null && this.editCommentText.trim()) {
+      const employeeCode = localStorage.getItem('employeeCode');
+      if (!employeeCode) return;
       const comment = this.comments.find((c) => c.id === this.editingCommentId);
       if (comment) {
         comment.content = this.editCommentText.trim();
         comment.timestamp = new Date().toISOString();
-        this.dataService.updateComment(comment).subscribe(() => {
+        this.dataService.updateComment(employeeCode, comment).subscribe(() => {
           this.cancelEdit();
         });
       }
@@ -169,7 +178,10 @@ export class GoalDescriptionComponent implements OnInit {
   }
 
   deleteComment(comment: Comment): void {
-    this.dataService.deleteComment(comment.id).subscribe(() => {
+    const employeeCode = localStorage.getItem('employeeCode');
+    if (!employeeCode) return;
+
+    this.dataService.deleteComment(comment.id, employeeCode).subscribe(() => {
       const index = this.comments.indexOf(comment);
       if (index > -1) {
         this.comments.splice(index, 1);

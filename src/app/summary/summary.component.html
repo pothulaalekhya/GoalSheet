@@ -1,55 +1,128 @@
-<div class="summary-page">
+<div class="summary-page" *ngIf="summaryData?.parentGoals?.length">
   <div class="summary-header">
     <h1>Summary Page</h1>
-    <p>Parent Goal ID: {{ summaryData.parentGoal.parentGoalId }}</p>
-    <p>Team Code: {{ summaryData.parentGoal.teamCode }}</p>
+    <p>Parent Goal ID: {{ summaryData.parentGoals[0].parentGoalId }}</p>
+    <p>Team Code: {{ summaryData.parentGoals[0].teamCode }}</p>
   </div>
 
   <section class="goal-sheet-settings card">
     <h2>Goal Sheet Details</h2>
+
     <div class="settings-grid">
-      <div><strong>Allowed creation days:</strong> {{ summaryData.goalSheetDetails.settings.goalCreationAllowedDays }}</div>
-      <div><strong>Edit at month-end:</strong> {{ summaryData.goalSheetDetails.settings.goalEditAllowedAtMonthEnd ? 'Yes' : 'No' }}</div>
-      <div><strong>Multiple child goals:</strong> {{ summaryData.goalSheetDetails.settings.multipleChildGoalsAllowed ? 'Yes' : 'No' }}</div>
-      <div><strong>Total child goals:</strong> {{ totalChildGoals }}</div>
-      <div><strong>Total comments:</strong> {{ totalComments }}</div>
-    </div>
-    <div class="status-list">
-      <strong>Allowed statuses:</strong>
-      <div
-        class="status-pill"
-        *ngFor="let status of summaryData.goalSheetDetails.allowedStatuses"
-        [ngClass]="status.toLowerCase().replace('_', '-')"
-      >
-        {{ status }}
+      <div>
+        <strong>Parent Goal Title:</strong>
+        {{ summaryData.parentGoals[0].parentGoalTitle }}
+      </div>
+
+      <div>
+        <strong>Employee Code:</strong>
+        {{ summaryData.parentGoals[0].employeeCode }}
+      </div>
+
+      <div>
+        <strong>Total Child Goals:</strong>
+        {{ summaryData.parentGoals[0].childGoals.length }}
+      </div>
+
+      <div>
+        <strong>Total Comments:</strong>
+        {{ totalComments }}
       </div>
     </div>
   </section>
 
-  <section class="child-goal card" *ngFor="let goal of summaryData.parentGoal.childGoals">
+  <section
+    class="child-goal card"
+    *ngFor="let goal of summaryData.parentGoals[0].childGoals"
+  >
     <h2>{{ goal.childGoalTitle }}</h2>
-    <p class="goal-summary">{{ goal.summary }}</p>
+
+    <p class="goal-summary">
+      {{ goal.summary }}
+    </p>
+
     <div class="goal-meta">
-      <div><strong>Estimate:</strong> {{ goal.estimateDate }}</div>
-      <div><strong>Status:</strong>
-        <span class="status-tag" [ngClass]="goal.approvedStatus.toLowerCase().replace('_', '-')">
+      <div>
+        <strong>Estimate:</strong>
+        {{ goal.estimateDate }}
+      </div>
+
+      <div>
+        <strong>Status:</strong>
+
+        <span
+          class="status-tag"
+          [ngClass]="goal.approvedStatus.toLowerCase().replace('_', '-')"
+        >
           {{ goal.approvedStatus }}
         </span>
       </div>
     </div>
+
     <div class="goal-comments">
       <h3>Comments</h3>
-      <div *ngIf="goal.comments.length === 0" class="no-comments">No comments yet.</div>
+
+      <div *ngIf="goal.comments.length === 0" class="no-comments">
+        No comments yet.
+      </div>
+
       <div *ngFor="let comment of goal.comments" class="comment-card">
         <div class="comment-header">
-          <span class="comment-author">{{ comment.commentedBy }}</span>
-          <span class="comment-date">{{ comment.commentedDate | date: 'medium' }}</span>
+          <span class="comment-author">
+            {{ comment.commentedBy }}
+          </span>
+
+          <span class="comment-date">
+            {{ comment.commentedDate | date: "medium" }}
+          </span>
         </div>
+
         <p>{{ comment.comment }}</p>
-        <div class="comment-actions">
-          <button type="button" class="review-button">Review Comment</button>
-        </div>
+      </div>
+      <div class="comment-actions">
+        <button
+          type="button"
+          class="review-button"
+          (click)="openReviewPopup(goal)"
+        >
+          Review Comment
+        </button>
       </div>
     </div>
   </section>
 </div>
+
+<div class="review-modal-overlay" *ngIf="showReviewPopup">
+  <div class="review-modal">
+    <h2>Review Comment</h2>
+
+    <p>
+      <strong>Goal:</strong>
+      {{ selectedGoal?.childGoalTitle }}
+    </p>
+
+    <textarea
+      rows="5"
+      placeholder="Enter your review comment..."
+      [(ngModel)]="reviewComment"
+      class="review-textarea"
+    >
+    </textarea>
+
+    <div class="modal-buttons">
+      <button
+        type="button"
+        class="review-button"
+        (click)="submitReviewComment()"
+      >
+        Submit
+      </button>
+
+      <button type="button" class="review-button" (click)="closeReviewPopup()">
+        Cancel
+      </button>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="!summaryData?.parentGoals?.length">Loading...</div>
